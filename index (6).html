@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Calculadora de Investimento • Daniel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, -apple-system, sans-serif;
+            background: #000000;  /* FUNDO PRETO ABSOLUTO */
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* CARD PRINCIPAL - fundo preto com detalhes escuros e acentos rosa/roxo */
+        .calculator-card {
+            max-width: 1100px;
+            width: 100%;
+            background: #0a0a0a;
+            background-image: radial-gradient(circle at 10% 20%, rgba(156, 39, 176, 0.08) 0%, rgba(0, 0, 0, 0.95) 90%);
+            border-radius: 48px 48px 40px 40px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 102, 178, 0.2);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* FAIXA ROSA SUPERIOR (pequena) */
+        .faixa-rosa-top {
+            background: #ff66b2;
+            height: 10px;
+            width: 100%;
+            box-shadow: 0 2px 8px rgba(255, 105, 180, 0.5);
+        }
+
+        /* FAIXA ROXO INFERIOR (pequena) */
+        .faixa-roxo-bottom {
+            background: #9c27b0;
+            height: 10px;
+            width: 100%;
+            box-shadow: 0 -2px 8px rgba(156, 39, 176, 0.5);
+        }
+
+        /* CONTEÚDO */
+        .conteudo {
+            padding: 1.8rem 2rem 2rem 2rem;
+        }
+
+        /* CABEÇALHO - Calculadora de Investimento Daniel */
+        .cabecalho-daniel {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+            border-bottom: 2px solid #ff66b2;
+            padding-bottom: 0.8rem;
+        }
+
+        .titulo-principal {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff66b2, #d44c9e, #b23c8a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            text-shadow: 0 0 8px rgba(255, 105, 180, 0.3);
+        }
+
+        .badge {
+            background: #1f1a24;
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+            color: #ff99cc;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 1px solid #ff66b266;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* CAMPO TOTAL */
+        .grupo-total {
+            margin-bottom: 28px;
+        }
+
+        .label-total {
+            font-weight: 700;
+            color: #ffb7d2;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .input-total {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1.2rem;
+            border: 2px solid #ff66b2;
+            border-radius: 60px;
+            background: #111111;
+            font-weight: 600;
+            color: #ffffff;
+            outline: none;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-total:focus {
+            border-color: #ff99cc;
+            box-shadow: 0 0 0 3px rgba(255, 102, 178, 0.3);
+            background: #1a1a1a;
+        }
+
+        /* TABELA - tons escuros */
+        .tabela-wrapper {
+            overflow-x: auto;
+            margin: 20px 0 18px;
+            border-radius: 28px;
+            background: #0d0d0d;
+            width: 100%;
+            border: 1px solid #2a1e30;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            min-width: 500px;
+        }
+
+        th {
+            background: #1e1228;
+            color: #ffb7d2;
+            font-weight: 700;
+            padding: 14px 10px;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #ff66b266;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #2a1e30;
+            vertical-align: middle;
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+        }
+
+        tr:hover td {
+            background-color: #15101c;
+        }
+
+        /* INPUTS DENTRO DA TABELA (estilo dark) */
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ff66b280;
+            border-radius: 32px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            background: #111111;
+            font-weight: 500;
+            box-sizing: border-box;
+            color: #ffffff;
+        }
+
+        input:focus {
+            border-color: #ff66b2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(255, 102, 178, 0.3);
+            background: #1a1a1a;
+        }
+
+        .valor-cell {
+            font-weight: 700;
+            color: #b9f6ca;
+            background: #0c1a0e;
+            text-align: right;
+            padding-right: 20px;
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+            text-shadow: 0 0 2px #2e7d32;
+        }
+
+        /* BOTÃO AÇÃO (remover) */
+        .btn-acao {
+            text-align: center;
+        }
+
+        .btn-remover {
+            background: #2a1a2e;
+            border: 1px solid #ff66b2;
+            color: #ff99cc;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-remover:hover {
+            background: #d44c6f;
+            color: white;
+            border-color: white;
+            transform: scale(0.95);
+        }
+
+        /* BOTÕES PRINCIPAIS - tons rosa/roxo */
+        .botoes-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 16px 0 12px;
+        }
+
+        .btn-principal {
+            background: linear-gradient(95deg, #ff66b2, #b23c8a);
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(156, 39, 176, 0.5);
+        }
+
+        .btn-principal:hover {
+            background: linear-gradient(95deg, #ff77bb, #c64b9e);
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(255, 105, 180, 0.6);
+        }
+
+        /* ALERTA / STATUS - fundo escuro com detalhes */
+        .alerta-status {
+            background: #0c0c12;
+            border-left: 6px solid #ff66b2;
+            border-radius: 28px;
+            padding: 14px 20px;
+            margin-top: 22px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #f0d9ff;
+            transition: 0.2s;
+            word-break: break-word;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 18px;
+            color: #aa7a8c;
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 700px) {
+            .conteudo {
+                padding: 1.2rem;
+            }
+            .titulo-principal {
+                font-size: 1.4rem;
+            }
+            th, td {
+                padding: 8px 6px;
+            }
+            .btn-principal {
+                padding: 10px 18px;
+            }
+            .input-total {
+                font-size: 1rem;
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <!-- Faixa rosa superior pequena -->
+    <div class="faixa-rosa-top"></div>
+
+    <div class="conteudo">
+        <!-- Cabeçalho "Calculadora de Investimento Daniel" -->
+        <div class="cabecalho-daniel">
+            <span class="titulo-principal">📈 Calculadora de Investimento • Daniel</span>
+            <span class="badge">🚀 alocação inteligente</span>
+        </div>
+
+        <!-- Valor Total (Patrimônio / Capital) -->
+        <div class="grupo-total">
+            <label class="label-total">💰 CAPITAL TOTAL (R$)</label>
+            <input id="valorTotal" class="input-total" type="number" value="10000" step="100" placeholder="Ex: 10000">
+        </div>
+
+        <!-- Tabela de Categorias de Investimento -->
+        <div class="tabela-wrapper">
+            <table id="tabelaCategorias">
+                <thead>
+                    <tr>
+                        <th>📌 ATIVO / INVESTIMENTO</th>
+                        <th>📊 PERCENTUAL (%)</th>
+                        <th>💰 VALOR ALOCADO (R$)</th>
+                        <th>⚙️ AÇÃO</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCategorias">
+                    <!-- Linhas serão injetadas via JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Botões de ação -->
+        <div class="botoes-container">
+            <button class="btn-principal" id="btnAdicionar">➕ Adicionar Ativo</button>
+            <button class="btn-principal" id="btnRecalcular">🔄 Recalcular Carteira</button>
+        </div>
+
+        <!-- Status / Alerta (feedback da distribuição) -->
+        <div class="alerta-status" id="status">
+            🧠 Ajuste os percentuais para compor 100% da carteira de Daniel.
+        </div>
+        <footer>💎 alocação dinâmica | fundo preto • tons rosa/roxo | estratégia Daniel</footer>
+    </div>
+
+    <!-- Faixa roxo inferior pequena -->
+    <div class="faixa-roxo-bottom"></div>
+</div>
+
+<script>
+    // ============================================================
+    //  CATEGORIAS PADRÃO (sugestões de investimento Daniel)
+    // ============================================================
+    const categoriasPadrao = [
+        { nome: "📈 Ações (B3)", pct: 35 },
+        { nome: "🏦 Renda Fixa (CDB/Tesouro)", pct: 30 },
+        { nome: "💎 FIIs (Fundos Imobiliários)", pct: 15 },
+        { nome: "₿ Criptomoedas", pct: 10 },
+        { nome: "🌍 Internacional (ETF)", pct: 10 }
+    ];
+
+    // Criar linha completa com 4 colunas e botão remover (estilo dark integrado)
+    function criarLinhaCompleta(nome = "", pct = 0) {
+        const tr = document.createElement("tr");
+
+        // Coluna 1: Nome do ativo (input text)
+        const tdNome = document.createElement("td");
+        const inputNome = document.createElement("input");
+        inputNome.type = "text";
+        inputNome.value = nome;
+        inputNome.placeholder = "Ex: Ações, FIIs, Crypto...";
+        inputNome.setAttribute("oninput", "executarCalculo()");
+        tdNome.appendChild(inputNome);
+
+        // Coluna 2: Percentual (%)
+        const tdPct = document.createElement("td");
+        const inputPct = document.createElement("input");
+        inputPct.type = "number";
+        inputPct.value = pct;
+        inputPct.step = "0.1";
+        inputPct.setAttribute("oninput", "executarCalculo()");
+        tdPct.appendChild(inputPct);
+
+        // Coluna 3: Valor alocado (exibição)
+        const tdValor = document.createElement("td");
+        tdValor.className = "valor-cell";
+        tdValor.textContent = "R$ 0,00";
+
+        // Coluna 4: Botão remover
+        const tdAcao = document.createElement("td");
+        tdAcao.className = "btn-acao";
+        const btnRemover = document.createElement("button");
+        btnRemover.textContent = "❌";
+        btnRemover.className = "btn-remover";
+        btnRemover.title = "Remover ativo da carteira";
+        btnRemover.onclick = function (e) {
+            e.stopPropagation();
+            tr.remove();
+            executarCalculo();
+        };
+        tdAcao.appendChild(btnRemover);
+
+        tr.appendChild(tdNome);
+        tr.appendChild(tdPct);
+        tr.appendChild(tdValor);
+        tr.appendChild(tdAcao);
+        return tr;
+    }
+
+    // Inicializar tabela com categorias sugeridas
+    function inicializarTabela() {
+        const tbody = document.getElementById("tbodyCategorias");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        for (let cat of categoriasPadrao) {
+            const linha = criarLinhaCompleta(cat.nome, cat.pct);
+            tbody.appendChild(linha);
+        }
+    }
+
+    // Função principal de cálculo (alocação + validação 100%)
+    window.executarCalculo = function () {
+        const totalInput = document.getElementById("valorTotal");
+        let total = parseFloat(totalInput.value);
+        if (isNaN(total)) total = 0;
+
+        const tbody = document.getElementById("tbodyCategorias");
+        if (!tbody) return;
+        const linhas = tbody.querySelectorAll("tr");
+
+        let somaPercentual = 0;
+        let quantidadeAtivos = 0;
+
+        // Loop para calcular valores e soma dos percentuais
+        for (let linha of linhas) {
+            const cells = linha.cells;
+            if (cells.length < 3) continue;
+
+            const pctInput = cells[1]?.querySelector("input");
+            if (!pctInput) continue;
+
+            let pct = parseFloat(pctInput.value);
+            if (isNaN(pct)) pct = 0;
+
+            somaPercentual += pct;
+            quantidadeAtivos++;
+
+            const valorAlocado = total * (pct / 100);
+            const valorCell = cells[2];
+            if (valorCell) {
+                valorCell.textContent = valorAlocado.toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL"
+                });
+            }
+        }
+
+        // ========== STATUS INTELIGENTE PARA O INVESTIDOR DANIEL ==========
+        const statusDiv = document.getElementById("status");
+        let mensagem = "";
+        const restante = (100 - somaPercentual).toFixed(2);
+        const excesso = (somaPercentual - 100).toFixed(2);
+
+        if (quantidadeAtivos === 0) {
+            mensagem = "📉 Nenhum ativo cadastrado. Adicione categorias de investimento para começar a alocar o capital.";
+            statusDiv.style.borderLeftColor = "#ff66b2";
+            statusDiv.style.background = "#0a0410";
+            statusDiv.innerHTML = `💡 ${mensagem}`;
+            return;
+        }
+
+        // Regras de distribuição
+        if (Math.abs(somaPercentual - 100) < 0.01) {
+            mensagem = `🎯 CARTEIRA EQUILIBRADA! Soma = 100% | Alocação perfeita para o investidor Daniel. Patrimônio alocado com sucesso. 🚀`;
+            statusDiv.style.borderLeftColor = "#9c27b0";
+            statusDiv.style.background = "#130b1c";
+        } 
+        else if (somaPercentual < 100) {
+            mensagem = `⚠️ ALOCAÇÃO INCOMPLETA: ${somaPercentual.toFixed(2)}% | Faltam ${restante}% para 100%. Ajuste os percentuais ou adicione novos ativos.`;
+            statusDiv.style.borderLeftColor = "#ff9800";
+            statusDiv.style.background = "#1c140e";
+        } 
+        else {
+            mensagem = `🔴 EXCESSO DE ALOCAÇÃO: ${somaPercentual.toFixed(2)}% | Excedente de ${excesso}%. Reduza percentuais para balancear a carteira.`;
+            statusDiv.style.borderLeftColor = "#e63946";
+            statusDiv.style.background = "#1e1012";
+        }
+
+        // Dica extra se o capital total for zero
+        if (total === 0 && quantidadeAtivos > 0) {
+            mensagem = "💸 CAPITAL TOTAL = R$ 0,00. Defina um valor para visualizar a alocação em reais. " + mensagem;
+        }
+
+        // Se perfeito mas capital zero, lembrete adicional
+        if (Math.abs(somaPercentual - 100) < 0.01 && total === 0) {
+            mensagem = "✅ Percentuais 100% definidos! Agora insira o valor do capital para ver os montantes exatos por ativo. " + mensagem.replace("CARTEIRA EQUILIBRADA", "ESTRATÉGIA DEFINIDA");
+        }
+
+        statusDiv.innerHTML = `📊 ${mensagem}`;
+    };
+
+    // Adicionar nova linha (ativo)
+    window.adicionarCategoria = function () {
+        const tbody = document.getElementById("tbodyCategorias");
+        const novaLinha = criarLinhaCompleta("Novo Investimento", 0);
+        tbody.appendChild(novaLinha);
+        executarCalculo();
+        const inputNome = novaLinha.querySelector("td:first-child input");
+        if (inputNome) inputNome.focus();
+    };
+
+    // Vincular eventos globais (entrada de valor total + botões)
+    function vincularEventosGlobais() {
+        const totalInput = document.getElementById("valorTotal");
+        if (totalInput) {
+            totalInput.removeEventListener("input", executarCalculo);
+            totalInput.addEventListener("input", function () {
+                executarCalculo();
+            });
+        }
+
+        const btnRecalcular = document.getElementById("btnRecalcular");
+        if (btnRecalcular) {
+            btnRecalcular.removeEventListener("click", executarCalculo);
+            btnRecalcular.addEventListener("click", function (e) {
+                e.preventDefault();
+                executarCalculo();
+                const originalText = btnRecalcular.innerHTML;
+                btnRecalcular.innerHTML = "✅ Carteira recalculada!";
+                setTimeout(() => {
+                    btnRecalcular.innerHTML = originalText;
+                }, 1000);
+            });
+        }
+
+        const btnAdicionar = document.getElementById("btnAdicionar");
+        if (btnAdicionar) {
+            btnAdicionar.removeEventListener("click", window.adicionarCategoria);
+            btnAdicionar.addEventListener("click", function (e) {
+                e.preventDefault();
+                window.adicionarCategoria();
+            });
+        }
+    }
+
+    // Inicialização completa da calculadora
+    function iniciarAplicacao() {
+        inicializarTabela();     // Cria linhas padrão (ações, renda fixa etc)
+        vincularEventosGlobais(); 
+        executarCalculo();       // Mostra valores e status inicial
+    }
+
+    // Carregar quando o DOM estiver pronto
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", iniciarAplicacao);
+    } else {
+        iniciarAplicacao();
+    }
+
+    // Expor funções globalmente para uso nos atributos oninput
+    window.executarCalculo = executarCalculo;
+    window.adicionarCategoria = adicionarCategoria;
+</script>
+</body>
+</html> 
